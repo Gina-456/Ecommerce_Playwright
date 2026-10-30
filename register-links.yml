@@ -1,0 +1,38 @@
+Found 5 matches for /Register|Login|Logout/i:
+
+- generic [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - list [ref=e11]:
+        - listitem [ref=e15]:
+          - link " My Account" [expanded] [active] [ref=e16] [cursor=pointer]:
+            ...
+            - text: My Account
+          - list [ref=e267]:
+            - listitem [ref=e268]:
+              - link "Register" [ref=e269] [cursor=pointer]:
+                - /url: http://localhost/opencart/upload/index.php?route=account/register
+            - listitem [ref=e270]:
+              - link "Login" [ref=e271] [cursor=pointer]:
+                - /url: http://localhost/opencart/upload/index.php?route=account/login
+        - listitem [ref=e19]:
+          - link " Wish List (0)" [ref=e20] [cursor=pointer]:
+            - /url: http://localhost/opencart/upload/index.php?route=account/wishlist
+
+----
+
+- generic [ref=e1]:
+  - contentinfo [ref=e219]:
+    - generic [ref=e220]:
+      - generic [ref=e221]:
+        - generic [ref=e242]:
+          - list [ref=e244]:
+            - listitem [ref=e247]:
+              - link "Gift Certificates" [ref=e248] [cursor=pointer]:
+                - /url: http://localhost/opencart/upload/index.php?route=account/voucher
+            - listitem [ref=e249]:
+              - link "Affiliate" [ref=e250] [cursor=pointer]:
+                - /url: http://localhost/opencart/upload/index.php?route=affiliate/login
+            - listitem [ref=e251]:
+              - link "Specials" [ref=e252] [cursor=pointer]:
+                - /url: http://localhost/opencart/upload/index.php?route=product/special

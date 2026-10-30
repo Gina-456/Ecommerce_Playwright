@@ -1,22 +1,33 @@
 
-# Playwright
+# =============================================================================
+# .gitignore — Files and directories excluded from Git tracking
+# =============================================================================
+
+#  Dependencies 
 node_modules/
+prompts/
+
+# Environment & secrets 
+.env
+
+#  Playwright test artifacts 
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-.env
 
-# Generated reports & artifacts (tracked in git so they're visible after clone)
+
+#  Reports 
+/reports/
 /allure-results/
-# /allure-report/
-# /reports/
-# /custom-report/
-*.log
+/allure-report/
+/custom-report/
 
-# Local tooling / personal config
-/.claude/
+#  Tool / IDE config (local caches, not project files) 
+.claude/
+.commandcode/
+.playwright-cli/
+.playwright-mcp/
 /playwright-mcp-context.md
-/env_setup.bat
-/*.yml
+
