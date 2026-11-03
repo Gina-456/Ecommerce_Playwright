@@ -10,7 +10,16 @@
     "allure:generate": "npx allure-commandline generate ./allure-results -o ./allure-report --clean",
     "allure:open": "npx allure-commandline open ./allure-report",
     "allure:serve": "npx allure-commandline serve ./allure-results",
-    "report:all": "npm run test && npm run allure:generate"
+    "report:all": "npm run test && npm run allure:generate",
+    "test:api": "playwright test --grep @api",
+    "test:web": "playwright test --grep @web",
+    "test:master": "playwright test --grep @master",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:datadriven": "playwright test --grep @datadriven",
+    "test:master:headed": "playwright test --grep @master --headed",
+    "test:smoke:debug": "playwright test --grep @smoke --debug"
   },
   "keywords": [],
   "author": "",

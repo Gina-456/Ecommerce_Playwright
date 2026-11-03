@@ -189,7 +189,7 @@ Tests are organized using Playwright's tag system (`@tag-name` in test titles). 
 | `@end-to-end` | **End-to-end scenarios** (e.g. CRUD workflows, full shopping) |
 | `@datadriven` | **Data-driven tests**                                         |
 
-> **Note:** The npm convenience scripts (`test:master`, `test:sanity`, ...) documented in older versions are **not** present in this repo's `package.json`. Use `npx playwright test --grep "@tag"` instead.
+> **Note:** Use `npm run test:smoke` (or `npx playwright test --grep "@smoke"`) to run smoke tests.
 
 Running Tests
 -------------
