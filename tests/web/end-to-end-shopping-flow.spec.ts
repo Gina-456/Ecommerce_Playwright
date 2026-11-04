@@ -25,7 +25,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { Helper } from '../../utils/helper';
 
-test('End-to-end shopping flow test @master @smoke @end-to-end', async ({ homePage, accountPage, searchResultsPage, productPage, cartPage }) => {
+test('End-to-end shopping flow test @master @smoke @e2e', async ({ homePage, accountPage, searchResultsPage, productPage, cartPage }) => {
     const product = Helper.getShoppingProductDetails();
     const customer = Helper.generateCustomerData();
 
