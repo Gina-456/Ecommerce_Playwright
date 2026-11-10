@@ -1,7 +1,7 @@
 /**
  * Test Case: End-to-End Shopping Flow
  *
- * Tags: @master @smoke @end-to-end
+ * Tags: @master @smoke @e2e
  *
  * Steps:
  * 1) Open the application
