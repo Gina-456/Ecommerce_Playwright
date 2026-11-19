@@ -3,6 +3,13 @@ Playwright + TypeScript Automation Framework
 
 > **A production grade, multi-layer test automation framework** for **Web UI** and **REST API** testing, built with Playwright, TypeScript, and the Page Object Model pattern.
 
+[![Playwright](https://img.shields.io/badge/Playwright-1.64.1-45ba4b?logo=playwright)](https://playwright.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Allure](https://img.shields.io/badge/Allure-Reporting-orange)](https://allurereport.org/)
+[![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-red?logo=jenkins)](https://www.jenkins.io/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://www.docker.com/)
+[![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=nodedotjs)](https://nodejs.org/)
+
 🎯 Overview
 -----------
 
