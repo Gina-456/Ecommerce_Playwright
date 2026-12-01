@@ -1,52 +1,214 @@
-Playwright + TypeScript Automation Framework
-============================================
+# 🎭 Playwright + TypeScript Automation Framework
 
-> **A production grade, multi-layer test automation framework** for **Web UI** and **REST API** testing, built with Playwright, TypeScript, and the Page Object Model pattern.
+> **A production-grade, multi-layer test automation framework** for **Web UI**, **REST API**, and **Database** testing — built with Playwright, TypeScript, and the Page Object Model pattern.
 
-🎯 Overview
------------
+[![Playwright](https://img.shields.io/badge/Playwright-1.64.1-45ba4b?logo=playwright)](https://playwright.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Allure](https://img.shields.io/badge/Allure-Reporting-orange)](https://allurereport.org/)
+[![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-red?logo=jenkins)](https://www.jenkins.io/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://www.docker.com/)
+[![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=nodedotjs)](https://nodejs.org/)
 
-This framework provides a **unified, scalable automation solution** for testing the **OpenCart e-commerce platform** across two layers:
+---
 
-| Layer           | Technology                                  | What We Test                                                                          |
-| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 🌐 **Web UI**   | Playwright + Page Object Model              | Customer registration, login/logout, product search, add-to-cart, end-to-end shopping |
-| 🔌 **REST API** | Playwright `request` fixture + FakeStoreAPI | Products, users, carts, authentication, CRUD workflows, schema validation             |
+## 📖 Table of Contents
 
-✨ Key Features
---------------
+- [Overview](#-overview)
+- [Key Features](#-key-features)
+- [Framework Architecture](#-framework-architecture)
+- [Project Structure](#-project-structure)
+- [Tech Stack](#-tech-stack)
+- [Prerequisites](#-prerequisites)
+- [Quick Start](#-quick-start)
+- [Environment Configuration](#-environment-configuration)
+- [Test Suites & Tags](#-test-suites--tags)
+- [Running Tests](#-running-tests)
+- [Test Execution Flow](#-test-execution-flow)
+- [Page Object Model](#-page-object-model)
+- [API Testing](#-api-testing)
+- [Database Testing](#-database-testing)
+- [Data-Driven Testing](#-data-driven-testing)
+- [Reporting](#-reporting)
+- [Docker Setup](#-docker-setup)
+- [CI/CD with Jenkins](#-cicd-with-jenkins)
+- [Utilities](#-utilities)
+- [Contributing](#-contributing)
+- [License](#-license)
 
-* ✅ **Page Object Model (POM)** — 8 reusable page classes for clean test code
-* ✅ **Custom Test Fixtures** — Type safe dependency injection for all page objects (`fixtures/pageFixtures.ts`)
-* ✅ **Multi-Layer Testing** — Web UI + REST API in a single framework
-* ✅ **Tag-Based Test Suites** — `@master`, `@smoke`, `@regression`, `@api`, `@end-to-end`, `@datadriven` (filter with `--grep`)
-* ✅ **Data-Driven Testing** — CSV, JSON, and Excel test data sources (via `DataReader`)
-* ✅ **Random Test Data Generation** — Powered by Faker.js
-* ✅ **Schema Validation** — JSON Schema validation for API responses via AJV
-* ✅ **Multiple Reporters** — HTML, Allure, JUnit XML, Custom HTML dashboard
-* ✅ **Parallel Execution** — Fully parallel test execution with configurable workers
+---
+
+## 🎯 Overview
+
+This framework provides a **unified, scalable automation solution** for testing the **OpenCart e-commerce platform** across three layers:
+
+| Layer            | Technology                                  | What We Test                                                                              |
+| ---------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 🌐 **Web UI**    | Playwright + Page Object Model              | Customer registration, login/logout, product search, cart management, End-to-End shopping |
+| 🔌 **REST API**  | Playwright `request` fixture + FakeStoreAPI | Products, users, carts, authentication, schema validation                                 |
+| 🗄️ **Database** | MySQL2 + Admin Portal                       | End-to-end customer registration with DB verification                                     |
+
+It is designed for **CI/CD integration** (Jenkins + Docker), supports **multiple reporting formats**, and follows **industry best practices** for maintainability and readability.
+
+---
+
+## ✨ Key Features
+
+- ✅ **Page Object Model (POM)** — 11 reusable page classes for clean test code
+- ✅ **Custom Test Fixtures** — Type-safe dependency injection for all page objects
+- ✅ **Multi-Layer Testing** — Web UI + REST API + Database in a single framework
+- ✅ **Tag-Based Test Suites** — `@smoke`, `@regression`, `@api`, `@web`, `@e2e`, `@master`, `@datadriven`
+- ✅ **Data-Driven Testing** — CSV, JSON, and Excel test data sources
+- ✅ **Random Test Data Generation** — Powered by Faker.js
+- ✅ **Schema Validation** — JSON Schema validation for API responses via AJV
+- ✅ **Accessibility Checks** — WCAG compliance testing via axe-core
+- ✅ **Multiple Reporters** — HTML, Allure, JUnit XML, Custom HTML dashboard
+- ✅ **Parallel Execution** — Fully parallel test execution with configurable workers
+- ✅ **CI/CD Ready** — Jenkins pipeline + Docker Compose support
+- ✅ **Retries & Artifacts** — Automatic retries, screenshots, videos, and traces on failure
+
+---
+
+## 🏗️ Framework Architecture
+
+```mermaid
+flowchart TB
+    subgraph Config["⚙️ Configuration Layer"]
+        direction LR
+        PC["playwright.config.ts<br/>Timeouts, reporters,<br/>browsers, retries"]
+        ENV[".env<br/>URLs, credentials,<br/>API keys"]
+        TS["tsconfig.json<br/>TypeScript compiler<br/>options"]
+    end
+
+    subgraph Tests["🧪 Test Layer"]
+        direction TB
+        WEB["tests/web/<br/>UI Tests<br/>@web"]
+        API["tests/api/<br/>API Tests<br/>@api"]
+        DB["tests/db/<br/>DB Tests<br/>@db"]
+    end
+
+    subgraph POM["📄 Page Object Layer"]
+        HP["HomePage"]
+        LP["LoginPage"]
+        RP["RegisterPage"]
+        CP["CartPage"]
+        PP["ProductPage"]
+        SP["SearchResultsPage"]
+        AP["AdminLoginPage"]
+        ACP["AdminCustomersPage"]
+        ACEP["AdminCustomerEditPage"]
+    end
+
+    subgraph Utils["🔧 Utility Layer"]
+        DG["dataGenerator.ts<br/>Faker.js random data"]
+        DR["DataReader.ts<br/>CSV / JSON / Excel"]
+        HLP["helper.ts<br/>Price conversion,<br/>test data helpers"]
+        DB["dbClient.ts<br/>MySQL queries"]
+        CR["CustomReporter.ts<br/>Custom HTML dashboard"]
+    end
+
+    subgraph API_Layer["🌐 API Layer"]
+        ROUTES["endpoints/routes.ts<br/>All endpoint URLs"]
+        SCHEMAS["schemas/<br/>JSON Schemas for<br/>response validation"]
+    end
+
+    subgraph Data["📁 Test Data"]
+        CSV["opencart_logindata.csv"]
+        JSON["opencart_logindata.json"]
+        XLSX["opencart_logindata.xlsx"]
+    end
+
+    subgraph Reports["📊 Reporting Layer"]
+        HTML["HTML Report<br/>(reports/)"]
+        ALLURE["Allure Report<br/>(allure-results/)"]
+        JUNIT["JUnit XML<br/>(reports/)"]
+        CUSTOM["Custom Dashboard<br/>(custom-report/)"]
+    end
+
+    subgraph CI_CD["🚀 CI/CD Layer"]
+        DOCKER["Docker /<br/>Docker Compose"]
+        JENKINS["Jenkins Pipeline"]
+    end
+
+    Tests --> POM
+    Tests --> API_Layer
+    Tests --> Utils
+    Tests --> Data
+    POM --> Fixtures["fixtures/pageFixtures.ts"]
+    Fixtures --> Tests
+    Tests --> Config
+    Tests --> Reports
+    CI_CD --> Config
+    CI_CD --> Tests
+```
+
+---
+
+## 📁 Project Structure
+
+```mermaid
+graph TD
+    ROOT["📦 playwright-opencart-ai/"] --> CONF["⚙️ Config Files"]
+    ROOT --> SRC["📂 Source Code"]
+    ROOT --> TEST["🧪 Tests"]
+    ROOT --> DATA["📁 Test Data"]
+    ROOT --> REPORTS["📊 Reports"]
+    ROOT --> INFRA["🐳 Infrastructure"]
+
+    CONF --> PC["playwright.config.ts"]
+    CONF --> TS["tsconfig.json"]
+    CONF --> PKG["package.json"]
+    CONF --> ENV[".env.example"]
+    CONF --> DI[".dockerignore"]
+    CONF --> GI[".gitignore"]
+
+    SRC --> PAGES["pages/<br/>12 Page Objects"]
+    SRC --> UTILS["utils/<br/>5 Utilities"]
+    SRC --> FIXTURES["fixtures/<br/>pageFixtures.ts"]
+    SRC --> API["api/<br/>endpoints + schemas"]
+
+    TEST --> WEB["tests/web/<br/>8 UI test specs"]
+    TEST --> API_T["tests/api/<br/>8 API test specs"]
+    TEST --> DB_T["tests/db/<br/>1 E2E DB spec"]
+
+    DATA --> CSV["*.csv"]
+    DATA --> JSON["*.json"]
+    DATA --> XLSX["*.xlsx"]
+
+    REPORTS --> HTML["reports/"]
+    REPORTS --> ALLURE["allure-results/"]
+    REPORTS --> CUSTOM["custom-report/"]
+    REPORTS --> TR["test-results/"]
+
+    INFRA --> DOCKER["Dockerfile"]
+    INFRA --> DC["docker-compose.yml"]
+    INFRA --> ENTRY["docker-entrypoint.sh"]
+    INFRA --> JENKINS["Jenkinsfile"]
+    INFRA --> SETUP["env_setup.bat"]
+```
 
 ### 📂 Folder Breakdown
 
-| Path              | Purpose                                                                      |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `pages/`          | Page Object classes — each encapsulates locators + actions for a page        |
-| `fixtures/`       | Custom Playwright test fixtures for type-safe page object injection          |
-| `tests/web/`      | Web UI test specs (login, registration, cart, search, etc.)                  |
-| `tests/api/`      | REST API test specs against FakeStoreAPI                                     |
-| `api/endpoints/`  | Centralized API route definitions                                            |
-| `api/schemas/`    | JSON Schema files for API response validation                                |
-| `utils/`          | Shared utilities (data generation, readers, custom reporter)                 |
-| `testdata/`       | External test data files (CSV, JSON, Excel)                                  |
-| `reports/`        | Generated HTML + JUnit reports (`reports/index.html`, `reports/results.xml`) |
-| `allure-results/` | Allure-compatible test result files                                          |
-| `custom-report/`  | Custom HTML dashboard output (per-run file, see `utils/CustomReporter.ts`)   |
-| `test-results/`   | Playwright test artifacts (screenshots, videos, traces)                      |
-| `docs/`           | Additional documentation                                                     |
-| `prompts/`        | AI prompt templates for test generation                                      |
+| Path              | Purpose                                                                 |
+| ----------------- | ----------------------------------------------------------------------- |
+| `pages/`          | Page Object classes — each encapsulates locators + actions for a page   |
+| `fixtures/`       | Custom Playwright test fixtures for type-safe page object injection     |
+| `tests/web/`      | Web UI test specs (login, registration, cart, search, etc.)             |
+| `tests/api/`      | REST API test specs against FakeStoreAPI                                |
+| `tests/db/`       | Database validation tests (MySQL)                                       |
+| `api/endpoints/`  | Centralized API route definitions                                       |
+| `api/schemas/`    | JSON Schema files for API response validation                           |
+| `utils/`          | Shared utilities (data generation, readers, DB client, custom reporter) |
+| `testdata/`       | External test data files (CSV, JSON, Excel)                             |
+| `reports/`        | Generated HTML + JUnit reports                                          |
+| `allure-results/` | Allure-compatible test result files                                     |
+| `custom-report/`  | Custom HTML dashboard output                                            |
+| `test-results/`   | Playwright test artifacts (screenshots, videos, traces)                 |
+| `docs/`           | Additional documentation                                                |
+| `prompts/`        | AI prompt templates for test generation                                 |
 
-Tech Stack
-----------
+---
+
+## 🛠️ Tech Stack
 
 | Technology                                                           | Version | Purpose                          |
 | -------------------------------------------------------------------- | ------- | -------------------------------- |
@@ -56,193 +218,235 @@ Tech Stack
 | [Allure Playwright](https://www.npmjs.com/package/allure-playwright) | ^3.14.0 | Allure reporting integration     |
 | [Faker.js](https://fakerjs.dev/)                                     | ^10.6.0 | Random test data generation      |
 | [AJV](https://ajv.js.org/)                                           | ^8.20.0 | JSON Schema validation           |
+| [axe-core](https://www.npmjs.com/package/@axe-core/playwright)       | ^4.13.0 | Accessibility (WCAG) testing     |
 | [Luxon](https://moment.github.io/luxon/)                             | ^3.7.2  | Date/time manipulation           |
+| [MySQL2](https://www.npmjs.com/package/mysql2)                       | ^3.23.3 | MySQL database connectivity      |
 | [csv-parse](https://www.npmjs.com/package/csv-parse)                 | ^7.0.3  | CSV file parsing                 |
 | [xlsx](https://www.npmjs.com/package/xlsx)                           | ^0.18.5 | Excel file parsing               |
 | [dotenv](https://www.npmjs.com/package/dotenv)                       | ^18.0.8 | Environment variable management  |
 
-> **Note:** TypeScript itself is not a direct dependency — Playwright bundles its own transpiler, so `.ts` tests/config run with the Playwright test runner directly.
+---
 
-Prerequisites
--------------
+## 📋 Prerequisites
 
 Before you begin, ensure you have the following installed:
 
-* **Node.js** v20 or later → [Download](https://nodejs.org/)
-* **npm** v9+ (comes with Node.js)
-* **Git** → [Download](https://git-scm.com/)
-* **Playwright browsers** (installed via setup script)
-* **Java 11+** (optional, for Allure reporting) → [Download](https://adoptium.net/)
+- **Node.js** v20 or later → [Download](https://nodejs.org/)
+- **npm** v9+ (comes with Node.js)
+- **Git** → [Download](https://git-scm.com/)
+- **Playwright browsers** (installed via setup script)
+- **Docker Desktop** (optional, for containerized execution) → [Download](https://www.docker.com/products/docker-desktop/)
+- **Java 11+** (optional, for Allure reporting) → [Download](https://adoptium.net/)
 
-🚀 Quick Start
---------------
+---
+
+## 🚀 Quick Start
 
 ### 1️⃣ Clone the Repository
 
-```shell
+```bash
 git clone <repository-url>
-cd Ecommerce_Playwright
+cd playwright-opencart-ai
 ```
 
 ### 2️⃣ Install Dependencies
 
-```shell
+```bash
 npm install
 ```
 
 ### 3️⃣ Install Playwright Browsers
 
-```shell
+```bash
 npx playwright install --with-deps
 ```
 
 ### 4️⃣ Configure Environment
 
-The repo ships with a ready-to-use `.env` file (already pre-filled with default URLs/credentials). If you don't have one:
-
-```shell
-copy .env .env.backup   # or create one from the template below
+```bash
+cp .env.example .env
 ```
 
 Edit `.env` with your application URLs and credentials (see [Environment Configuration](#-environment-configuration)).
 
 ### 5️⃣ Run All Tests
 
-```shell
+```bash
 npx playwright test
 ```
 
-🔧 Environment Configuration
-----------------------------
+---
 
-The framework uses a `.env` file for all configurable settings. A pre-filled `.env` is included in the repo. Template (values shown are the defaults shipped with the repo):
+## 🔧 Environment Configuration
 
-```
-# 🌍 ENVIRONMENT
-APP_ENV=qa # qa | prod | dev
+The framework uses a `.env` file for all configurable settings. Copy `.env.example` to `.env` and update the values:
 
-### 🌐 WEB APP CONFIGURATION ####
-# 🔗 WEB APP URL
-# WEB_APP_URL=http://localhost/opencart/upload/
-# WEB_APP_URL=https://tutorialsninja.com/demo/
+```env
+# Environment
+APP_ENV=qa                          # qa | prod | dev
+
+# Web Application
 WEB_APP_URL=https://awesomeqa.com/ui/
-
-# 🔐 WEB APP LOGIN CREDENTIALS (CREATE YOUR OWN CREDENTIALS)
 APP_EMAIL=your-email@example.com
 APP_PASSWORD=your-password
 
-# 🛒 PRODUCT DETAILS
+# Product Details (for cart tests)
 PRODUCT_NAME=MacBook
 PRODUCT_QUANTITY=1
 TOTAL_PRICE=$602.00
 
-### 🔌 API CONFIGURATION ####
-# 🔗 API BASE URL
+# API (FakeStoreAPI)
 API_BASE_URL=https://fakestoreapi.com
-
-# 👤 API USER DETAILS
 USERNAME=mor_2314
 PASSWORD=83r5^_
 USER_ID=1
-
-# 🛍️ API PRODUCT DETAILS
 PRODUCT_ID=1
 CART_ID=1
 LIMIT=3
-
-# 📅 DATE RANGE
 START_DATE=2019-12-10
 END_DATE=2020-10-10
 
-# 🔑 BASIC AUTHENTICATION CREDENTIALS (IF REQUIRED)
-#BASIC_AUTH_USERNAME=YOUR_USERNAME
-#BASIC_AUTH_PASSWORD=YOUR_PASSWORD
+# Database (MySQL)
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your-db-password
+DB_NAME=opencart
 
-# 🔐 API KEY (IF REQUIRED)
-#API_KEY=YOUR_API_KEY
-
-# 🎟️ ACCESS TOKEN (IF REQUIRED)
-#ACCESS_TOKEN=YOUR_PERSONAL_ACCESS_TOKEN
-
-# 🔄 OAUTH2 CONFIGURATION (IF REQUIRED)
-#CLIENT_ID=YOUR_CLIENT_ID
-#CLIENT_SECRET=YOUR_CLIENT_SECRET
-#AUTHORIZATION_CODE=YOUR_AUTHORIZATION_CODE
-#TOKEN_URL=YOUR_TOKEN_URL
-
-# 🔌 API LOGIN CREDENTIALS (FakeStore demo account - avoids USERNAME env collision)
-API_USERNAME=mor_2314
-API_PASSWORD=83r5^_
+# Admin Portal
+ADMIN_URL=http://localhost/opencart/upload/admin/index.php
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin
 ```
 
-Test Suites & Tags
-------------------
+---
 
-Tests are organized using Playwright's tag system (`@tag-name` in test titles). Tags filter which tests to run via `--grep`.
+## 🏷️ Test Suites & Tags
 
-| Tag           | Description                                                   |
-| ------------- | ------------------------------------------------------------- |
-| `@master`     | **Master suite** — all critical tests (every test carries it) |
-| `@smoke`     | **Smoke tests** — quick smoke checks                         |
-| `@regression` | **Full regression** — comprehensive coverage                  |
-| `@api`        | **API tests only**                                            |
-| `@end-to-end` | **End-to-end scenarios** (e.g. CRUD workflows, full shopping) |
-| `@datadriven` | **Data-driven tests**                                         |
+Tests are organized using Playwright's tag system (`@tag-name` in test titles). Each tag maps to a reusable npm script:
 
-> **Note:** Use `npm run test:smoke` (or `npx playwright test --grep "@smoke"`) to run smoke tests.
+| Tag           | npm Script                | Description                                  |
+| ------------- | ------------------------- | -------------------------------------------- |
+| `@master`     | `npm run test:master`     | **Master suite** — all critical tests        |
+| `@smoke`      | `npm run test:sanity`     | **Smoke checks** — quick smoke tests         |
+| `@regression` | `npm run test:regression` | **Full regression** — comprehensive coverage |
+| `@web`        | `npm run test:web`        | **Web UI tests only**                        |
+| `@api`        | `npm run test:api`        | **API tests only**                           |
+| `@e2e`        | `npm run test:e2e`        | **End-to-end scenarios**                     |
+| `@datadriven` | `npm run test:datadriven` | **Data-driven tests**                        |
 
-Running Tests
--------------
+Tests can carry **multiple tags** for flexible execution:
+
+```typescript
+test('Valid Login Flow @master @smoke @regression @web', async (...) => { ... });
+test('GET - All Products @master @smoke @api', async (...) => { ... });
+test('Register customer, verify in admin portal and MySQL @master @end-to-end @db', async (...) => { ... });
+```
+
+---
+
+## ▶️ Running Tests
 
 ### Run All Tests
 
-```shell
+```bash
 npx playwright test
 ```
 
-### Run by Tag (`--grep`)
+### Run by Tag (npm scripts)
 
-```shell
-npx playwright test --grep "@smoke"            # Smoke tests only
-npx playwright test --grep "@regression"        # Regression tests
-npx playwright test --grep "@master @api"       # API tests (all carry @master)
-npx playwright test --grep "@datadriven"        # Data-driven tests
-npx playwright test --grep "@end-to-end"        # End-to-end scenarios
+```bash
+npm run test:smoke          # Smoke tests only
+npm run test:regression      # Regression tests
+npm run test:web             # Web UI tests
+npm run test:api             # API tests
+npm run test:e2e             # End-to-end tests
+npm run test:master          # Master suite
+npm run test:datadriven      # Data-driven tests
 ```
 
 ### Run in Headed Mode (with browser visible)
 
-```shell
-npx playwright test --headed
+```bash
+npm run test:master:headed
 ```
 
 ### Run with Debugging
 
-```shell
-npx playwright test --debug    # Opens Playwright Inspector
+```bash
+npm run test:smoke:debug    # Opens Playwright Inspector
 ```
 
 ### Run a Single Test File
 
-```shell
-npx playwright test tests/web/valid-login-flow.spec.ts
+```bash
+npx playwright test tests/web/valid-login.spec.ts
 ```
 
 ### Run with Specific Project / Browser
 
-```shell
+```bash
 npx playwright test --project=chromium
 ```
 
 ### Run with grep (custom tag filter)
 
-```shell
+```bash
 npx playwright test --grep "@smoke"
-npx playwright test --grep "@api|@end-to-end"    # Multiple tags
+npx playwright test --grep "@api|@web"    # Multiple tags
 ```
 
-📄 Page Object Model
---------------------
+### Run in CI Mode (headless, 2 retries, 1 worker)
+
+```bash
+set CI=true && npx playwright test
+```
+
+---
+
+## 🔄 Test Execution Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User / CI
+    participant PW as Playwright Runner
+    participant F as Fixtures
+    participant POM as Page Objects
+    participant APP as Application
+    participant R as Reporters
+
+    U->>PW: npx playwright test --grep @smoke
+
+    PW->>PW: Read playwright.config.ts
+    PW->>PW: Parse tags, filter tests
+    PW->>PW: Allocate workers (parallel)
+
+    loop Each Test
+        PW->>F: Create test context (page, fixtures)
+        F->>POM: Inject page objects
+        POM->>APP: Navigate / interact
+        APP-->>POM: Render / respond
+        POM-->>F: Return results
+        F-->>PW: Assertions pass/fail
+
+        alt Test Fails
+            PW->>PW: Capture screenshot
+            PW->>PW: Record video
+            PW->>PW: Save trace (on retry)
+        end
+    end
+
+    PW->>R: Generate reports
+    R->>R: HTML report
+    R->>R: Allure results
+    R->>R: JUnit XML
+    R->>R: Custom dashboard
+    PW-->>U: Summary with links
+```
+
+---
+
+## 📄 Page Object Model
 
 The framework uses the **Page Object Model (POM)** pattern to separate test logic from page-specific implementation details.
 
@@ -250,45 +454,179 @@ The framework uses the **Page Object Model (POM)** pattern to separate test logi
 
 Each web page gets its own **Page Object class** that encapsulates:
 
-* **Locators** — CSS selectors / Playwright getters for elements
-* **Actions** — Methods that perform operations (click, fill, select)
-* **Verifications** — Methods that check state (isVisible, getText)
-
-All page objects are injected into tests via the custom fixtures in `fixtures/pageFixtures.ts` (never instantiate them manually).
+- **Locators** — CSS selectors / Playwright getters for elements
+- **Actions** — Methods that perform operations (click, fill, select)
+- **Verifications** — Methods that check state (isVisible, getText)
 
 ### Available Page Objects
 
-| Class               | File                         | Key Methods                                                                                                |
-| ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `HomePage`          | `pages/HomePage.ts`          | `isHomePageExists()`, `searchProduct()`, `goToLoginPage()`, `goToRegisterPage()`, `clickLogout()`          |
-| `LoginPage`         | `pages/LoginPage.ts`         | `login()`, `fillCredentials()`, `loginWithBlankFields()`, `isLoginPageExists()`, `isLoginWarningVisible()` |
-| `RegisterPage`      | `pages/RegisterPage.ts`      | `completeRegistration()`, `fillRegistrationForm()`, `submitRegistration()`, `isRegisterPageExists()`       |
-| `AccountPage`       | `pages/AccountPage.ts`       | `verifyAccountCreated()`, `isMyAccountExists()`, `isAuthenticatedOptionsVisible()`, `clickLogout()`        |
-| `LogoutPage`        | `pages/LogoutPage.ts`        | `verifyLogoutConfirmation()`, `isLogoutPageExists()`, `clickContinue()`                                    |
-| `SearchResultsPage` | `pages/SearchResultsPage.ts` | `openProduct()`, `isProductListed()`, `getDisplayedProductName()`, `isSearchResultsPageExists()`           |
-| `ProductPage`       | `pages/ProductPage.ts`       | `setQuantity()`, `clickAddToCart()`, `isProductDisplayed()`, `openShoppingCartFromAlert()`                 |
-| `CartPage`          | `pages/CartPage.ts`          | `isCartPageExists()`, `isProductPresent()`, `getProductQuantity()`, `getCartTotal()`                       |
+| Class                 | File                           | Key Methods                                                                             |
+| --------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| `HomePage`            | `pages/HomePage.ts`            | `goToRegisterPage()`, `goToLoginPage()`, `searchProduct()`                              |
+| `LoginPage`           | `pages/LoginPage.ts`           | `login()`, `loginWithBlankFields()`, `isLoginWarningVisible()`                          |
+| `RegisterPage`        | `pages/RegisterPage.ts`        | `completeRegistration()`, `fillRegistrationForm()`, `submitRegistration()`              |
+| `AccountPage`         | `pages/AccountPage.ts`         | `verifyAccountCreated()`, `isMyAccountExists()`, `isAuthenticatedOptionsVisible()`      |
+| `LogoutPage`          | `pages/LogoutPage.ts`          | `verifyLogoutConfirmation()`, `isLogoutPageExists()`, `clickContinue()`                 |
+| `SearchResultsPage`   | `pages/SearchResultsPage.ts`   | `openProduct()`, `isProductListed()`, `isSearchResultsPageExists()`                     |
+| `ProductPage`         | `pages/ProductPage.ts`         | `setQuantity()`, `clickAddToCart()`, `openShoppingCartFromAlert()`                      |
+| `CartPage`            | `pages/CartPage.ts`            | `isCartPageExists()`, `isProductPresent()`, `getCartTotal()`                            |
+| `AdminLoginPage`      | `pages/AdminLoginPage.ts`      | `goto()`, `login()`, `isLoginPageExists()`                                              |
+| `AdminDashboardPage`  | `pages/AdminDashboardPage.ts`  | `isDashboardExists()`, `goToCustomers()`                                                |
+| `AdminCustomersPage`  | `pages/AdminCustomersPage.ts`  | `filterByEmail()`, `isCustomerInList()`, `getCustomerNameByEmail()`                     |
 
-🌐 API Testing
---------------
+### Example: Page Object
+
+```typescript
+// pages/LoginPage.ts
+export class LoginPage {
+    private readonly inputEmail: Locator;
+    private readonly inputPassword: Locator;
+    private readonly btnLogin: Locator;
+    private readonly alertWarning: Locator;
+
+    constructor(page: Page) {
+        this.page = page;
+        this.inputEmail = page.locator('#input-email');
+        this.inputPassword = page.locator('#input-password');
+        this.btnLogin = page.getByRole('button', { name: 'Login' });
+        this.alertWarning = page.locator('#account-login .alert-danger, #content .alert-danger').first();
+    }
+
+    async login(email: string, password: string): Promise<AccountPage> {
+        try {
+                await this.fillCredentials(email, password);
+                await this.clickLoginButton();
+                return new AccountPage(this.page);
+            } catch (error) {
+                console.log(`Error performing login: ${error}`);
+                throw error;
+            }
+        }
+
+    async isLoginPageExists(): Promise<boolean> {
+        try {
+            return await this.btnLogin.isVisible();
+        } catch (error) {
+            console.log(`Error checking login page: ${error}`);
+            return false;
+        }
+    }
+```
+
+### Custom Fixtures (Dependency Injection)
+
+Page objects are injected into tests via **custom fixtures** (`fixtures/pageFixtures.ts`), providing type-safe, automatic initialization:
+
+```typescript
+// fixtures/pageFixtures.ts
+import { test as base } from "@playwright/test";
+import { HomePage } from "../pages/HomePage";
+import { LoginPage } from "../pages/LoginPage";
+
+export const test = base.extend({
+  homePage: async ({ page }, use) => {
+    await page.goto(APP_URL);
+    await use(new HomePage(page));
+  },
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+});
+
+export { expect } from "@playwright/test";
+```
+
+### Example: Test Using Fixtures
+
+```typescript
+// tests/web/valid-login-flow.spec.ts
+import { test, expect } from '../../fixtures/pageFixtures';
+import type { LoginPage } from '../../pages/LoginPage';
+import { Helper } from '../../utils/helper';
+
+test('Valid login flow test @master @smoke @regression', async ({ homePage, accountPage }) => {
+    const customer = Helper.generateCustomerData();
+    let loginPage: LoginPage;
+
+    await test.step('1) Open the application', async () => {
+        const isHome = await homePage.isHomePageExists();
+        expect(isHome).toBeTruthy();
+    });
+
+    await test.step('2) Navigate to My Account → Login', async () => {
+        loginPage = await homePage.goToLoginPage();
+    });
+
+    await test.step('3) Verify that the login page is displayed', async () => {
+        const isLogin = await loginPage.isLoginPageExists();
+        expect(isLogin).toBeTruthy();
+    });
+
+    await test.step('4) Register a fresh customer to obtain valid credentials', async () => {
+        const registerPage = await homePage.goToRegisterPage();
+        expect(await registerPage.isRegisterPageExists()).toBeTruthy();
+        await registerPage.completeRegistration(customer);
+        await accountPage.verifyAccountCreated();
+            // The registration auto-logs the customer in; log out first so we
+            // can validate a clean login with the same credentials.
+            await accountPage.clickContinue();
+            const logoutPage = await accountPage.clickLogout();
+            await logoutPage.verifyLogoutConfirmation();
+            await logoutPage.clickContinue();
+            await homePage.clickLogo();
+        });
+
+    await test.step('5) Enter valid customer credentials', async () => {
+        loginPage = await homePage.goToLoginPage();
+        await loginPage.fillCredentials(customer.email, customer.password);
+    });
+
+    await test.step('6) Submit the login form', async () => {
+        await loginPage.clickLoginButton();
+    });
+
+    await test.step('7) Verify successful authentication', async () => {
+        const isAccount = await accountPage.isMyAccountExists();
+        expect(isAccount).toBeTruthy();
+    });
+
+    await test.step('8) Verify the user is redirected to the My Account section', async () => {
+        const isAccount = await accountPage.isMyAccountExists();
+        expect(isAccount).toBeTruthy();
+    });
+
+    await test.step('9) Verify the account dashboard / authenticated navigation is visible', async () => {
+        const isAuthenticated = await accountPage.isAuthenticatedOptionsVisible();
+        expect(isAuthenticated).toBeTruthy();
+    });
+
+    console.log('✅ ✔️ Valid login flow completed successfully!');
+});
+```
+
+---
+
+## 🌐 API Testing
 
 The framework tests the [FakeStoreAPI](https://fakestoreapi.com/) — a free REST API for e-commerce.
 
 ### API Layer Structure
 
-    api/
-    ├── endpoints/
-    │   └── routes.ts          # Centralized route definitions
-    └── schemas/
-        ├── product_api_schema.json
-        ├── user_api_schema.json
-        └── cart_api_schema.json
+```
+api/
+├── endpoints/
+│   └── routes.ts          # Centralized route definitions
+└── schemas/
+    ├── product_api_schema.json
+    ├── user_api_schema.json
+    └── cart_api_schema.json
+```
 
 ### Route Definitions
 
 All API endpoints are centralized in `api/endpoints/routes.ts`:
 
-```ts
+```typescript
 export const Routes = {
   BASE_URL: "https://fakestoreapi.com",
   GET_ALL_PRODUCTS: "/products",
@@ -303,7 +641,7 @@ export const Routes = {
 
 ### API Test Example
 
-```ts
+```typescript
 // tests/api/products-api.spec.ts
 import { test, expect } from "@playwright/test";
 import { Routes } from "../../api/endpoints/routes";
@@ -331,70 +669,301 @@ test("GET - All Products @master @smoke @api", async ({ request }) => {
 
 ### API Test Coverage
 
-| Test File                             | Endpoints Covered                                                             |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `tests/api/products-api.spec.ts`      | GET all, GET by ID, limit, sort, categories, category filter, POST/PUT/DELETE |
-| `tests/api/users-api.spec.ts`         | GET all, GET by ID, limit, sort, POST/PUT/DELETE                              |
-| `tests/api/carts-api.spec.ts`         | GET all, GET by ID, date range, user cart, limit, sort, POST/PUT/DELETE       |
-| `tests/api/auth-api.spec.ts`          | POST login (valid / invalid credentials)                                      |
-| `tests/api/schema-validation.spec.ts` | JSON Schema validation for products, users, carts                             |
-| `tests/api/crud-workflows.spec.ts`    | Full CRUD workflows (product, user, cart)                                     |
+| Test File                   | Endpoints Covered                        |
+| --------------------------- | ---------------------------------------- |
+| `products-api.spec.ts`      | GET all, GET by ID, CRUD operations      |
+| `users-api.spec.ts`         | GET all, GET by ID, CRUD operations      |
+| `carts-api.spec.ts`         | GET all, GET by ID, CRUD operations      |
+| `auth-api.spec.ts`          | POST login authentication                |
+| `schema-validation.spec.ts` | JSON Schema validation for all endpoints |
+| `crud-workflows.spec.ts`    | Full CRUD workflow for products          |
 
-###### 1️⃣ Playwright HTML Report
+---
 
-```shell
+## 🗄️ Database Testing
+
+The framework validates data persistence by querying **MySQL** directly via the `mysql2` library.
+
+### DB Client
+
+```typescript
+// utils/dbClient.ts
+import mysql from "mysql2/promise";
+
+export async function executeQuery(sql: string, params?: any[]) {
+  const connection = await mysql.createConnection({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  });
+  const [result] = await connection.execute(sql, params);
+  await connection.end();
+  return result;
+}
+```
+
+### E2E Test Flow (UI → Admin → DB)
+
+The `customer-registration-e2e.spec.ts` demonstrates a **three-layer validation**:
+
+```mermaid
+flowchart LR
+    A["1️⃣ Register customer<br/>via Web UI"] --> B["2️⃣ Verify customer<br/>in Admin Portal"]
+    B --> C["3️⃣ Verify customer<br/>in MySQL Database"]
+    C --> D["✅ Customer exists<br/>across all layers"]
+```
+
+```typescript
+// Step 1: Register via UI
+await registerPage.completeRegistration(
+  firstName,
+  lastName,
+  email,
+  telephone,
+  password,
+);
+
+// Step 2: Verify in Admin Portal
+await adminLoginPage.login(ADMIN_USERNAME, ADMIN_PASSWORD);
+await adminCustomersPage.searchByEmail(email);
+const isFound = await adminCustomersPage.isCustomerInTable(email);
+
+// Step 3: Verify in MySQL
+const rows = await executeQuery("SELECT * FROM oc_customer WHERE email = ?", [
+  email,
+]);
+expect(rows.length).toBe(1);
+expect(rows[0].firstname).toBe(firstName);
+```
+
+---
+
+## 📊 Data-Driven Testing
+
+The framework supports **three external data formats** for data-driven tests:
+
+| Format    | Reader                     | File Example                       |
+| --------- | -------------------------- | ---------------------------------- |
+| **CSV**   | `DataProvider.readCsv()`   | `testdata/opencart_logindata.csv`  |
+| **JSON**  | `DataProvider.readJson()`  | `testdata/opencart_logindata.json` |
+| **Excel** | `DataProvider.readExcel()` | `testdata/opencart_logindata.xlsx` |
+
+### Data Reader Utility
+
+```typescript
+// utils/DataReader.ts
+export class DataProvider {
+  static readJson(filePath: string) {
+    /* ... */
+  }
+  static readCsv(filePath: string) {
+    /* ... */
+  }
+  static readExcel(filePath: string) {
+    /* ... */
+  }
+}
+```
+
+### Random Data Generation
+
+For non-deterministic test data, use the `RandomDataUtil` class powered by Faker.js:
+
+```typescript
+import { RandomDataUtil } from "../../utils/dataGenerator";
+
+const firstName = RandomDataUtil.getFirstName();
+const lastName = RandomDataUtil.getLastName();
+const email = RandomDataUtil.getEmail();
+const password = RandomDataUtil.getPassword(12);
+const phone = RandomDataUtil.getPhoneNumber();
+const address = RandomDataUtil.getStreetAddress();
+```
+
+---
+
+## 📊 Reporting
+
+The framework generates **four types of reports** simultaneously:
+
+```mermaid
+flowchart LR
+    subgraph PW["Playwright Test Runner"]
+        T1["Test 1"]
+        T2["Test 2"]
+        TN["Test N"]
+    end
+
+    PW --> R1["📄 HTML Report<br/>(reports/index.html)"]
+    PW --> R2["📊 Allure Report<br/>(allure-results/)"]
+    PW --> R3["📋 JUnit XML<br/>(reports/results.xml)"]
+    PW --> R4["🎨 Custom Dashboard<br/>(custom-report/)"]
+
+    R2 --> AR["allure generate →<br/>allure-report/"]
+    R4 --> CR["Open custom-report/<br/>index.html in browser"]
+```
+
+### 1️⃣ Playwright HTML Report
+
+```bash
 # Auto-generated after test run
 open reports/index.html
 ```
 
 <img width="656" height="478" alt="image" src="https://github.com/user-attachments/assets/d380d3af-368c-4a02-947b-d2213bbe804a" />
 
-
 ### 2️⃣ Allure Report
 
-`allure-results/` is produced automatically by the `allure-playwright` reporter. Generate the static report with the bundled npm script (uses the `allure-commandline` package via npx — no global install needed):
-
-```shell
-npm run allure:generate        # generates ./allure-report from ./allure-results
-npm run allure:open            # serves ./allure-report locally
-npm run allure:serve           # generates + serves ./allure-results on the fly
-```
-
-Alternatively, to run the full suite and generate the report in one step:
-
-```shell
-npm run report:all
+```bash
+# Generate and serve Allure report
+npx allure generate allure-results --clean -o allure-report
+npx allure open allure-report
 ```
 
 <img width="764" height="482" alt="image" src="https://github.com/user-attachments/assets/8137ef42-3833-4ad1-9255-821d7078ad98" />
 
+### 3️⃣ JUnit XML Report
 
-### 3️⃣ Custom HTML Dashboard
+Generated at `reports/results.xml` — compatible with Jenkins CI integration.
+
+### 4️⃣ Custom HTML Dashboard
 
 A custom reporter (`utils/CustomReporter.ts`) generates a branded HTML dashboard with:
 
-* Test pass/fail/skip statistics
-* Step-by-step execution details
-* Screenshot attachments on failure
-* Console logs per test step
-* Video and trace links
-* Timeline and chart visualizations
+- Test pass/fail/skip statistics
+- Step-by-step execution details
+- Screenshot attachments on failure
+- Console logs per test step
+- Video and trace links
+- Timeline and chart visualizations
+
+Open `custom-report/index.html` in a browser to view.
 
 <img width="943" height="491" alt="image" src="https://github.com/user-attachments/assets/4d92e00f-2b76-4a52-b022-dab561d5b7f1" />
 
--------------------------
+---
 
-📋 Coding Guidelines
---------------------
+## 🐳 Docker Setup
 
-* Follow the **Page Object Model** pattern for all UI interactions
-* Use **tags** (`@tag`) to categorize every test
-* Write **descriptive test names** and use `test.step()` for multi-step scenarios
-* Keep **locators in page objects** — never in test files
-* Use **fixtures** for dependency injection — never instantiate page objects manually
-* Add **JSDoc comments** to all public methods
-* Run `npx playwright test` locally before submitting
+Run tests in a **consistent, isolated container environment** — no local dependencies needed.
+
+### Docker Architecture
+
+```mermaid
+flowchart TB
+    subgraph Host["🖥️ Host Machine"]
+        DC["docker-compose.yml"]
+        ENV[".env"]
+        VOL["reports/, allure-results/,<br/>custom-report/, test-results/"]
+    end
+
+    subgraph Container["📦 Docker Container"]
+        DOCKERFILE["Dockerfile<br/>FROM mcr.microsoft.com/playwright"]
+        APP["/app<br/>(source code)"]
+        NPM["/app/node_modules<br/>(container-only)"]
+        ENTRY["docker-entrypoint.sh<br/>(suite selector)"]
+    end
+
+    Host -->|docker compose run| Container
+    Container -->|bind mount| VOL
+    Container -->|reads| ENV
+    ENTRY -->|executes| APP
+```
+
+### Build the Image
+
+```bash
+docker compose build
+```
+
+### Run Test Suites
+
+```bash
+# Run all tests
+docker compose run --rm playwright-tests
+
+# Run specific suites
+docker compose run --rm playwright-tests smoke
+docker compose run --rm playwright-tests regression
+docker compose run --rm playwright-tests web
+docker compose run --rm playwright-tests api
+docker compose run --rm playwright-tests master
+docker compose run --rm playwright-tests e2e
+docker compose run --rm playwright-tests datadriven
+```
+
+### Pass Extra Playwright Arguments
+
+```bash
+docker compose run --rm playwright-tests web --headed --workers 2
+```
+
+### Key Docker Features
+
+- **Layer caching** — `package*.json` copied first, `npm ci` cached unless deps change
+- **Bind mounts** — Reports and artifacts persist on the host
+- **Container-only `node_modules`** — Not shadowed by host bind mount
+- **Entrypoint script** — Maps suite names to npm scripts automatically
+
+---
+
+## 🚇 CI/CD with Jenkins
+
+The project includes a **declarative Jenkins pipeline** (`Jenkinsfile`) for Windows build agents.
+
+### Pipeline Stages
+
+```mermaid
+flowchart LR
+    A["🔄 Checkout"] --> B["📦 Install<br/>Dependencies"]
+    B --> C["🤖 Install<br/>Playwright Browsers"]
+    C --> D["🧪 Run Tests"]
+    D --> E["📊 Archive<br/>Reports"]
+    E --> F["📧 Email<br/>Notification"]
+```
+
+### Pipeline Parameters
+
+| Parameter    | Choices                                                                                               | Description             |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ----------------------- |
+| `TEST_SUITE` | `test:e2e`, `test:master`, `test:smoke`, `test:regression`, `test:api`, `test:web`, `test:datadriven` | Which tests to run      |
+| `BROWSER`    | `chromium`, `firefox`, `webkit`                                                                       | Browser selection       |
+| `MODE`       | `headless`, `headed`                                                                                  | Headless or headed mode |
+
+### Post-Build Actions
+
+- ✅ Archives HTML reports
+- ✅ Publishes JUnit XML results (test trend graph)
+- ✅ Generates and publishes Allure reports
+- ✅ Sends email notifications with status and report links
+- ✅ Cleans up `allure-results` on success
+
+---
+
+## 🔧 Utilities
+
+| Utility          | File                      | Purpose                                                                 |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------- |
+| `RandomDataUtil` | `utils/dataGenerator.ts`  | Generate random names, emails, passwords, addresses, dates via Faker.js |
+| `DataProvider`   | `utils/DataReader.ts`     | Read test data from CSV, JSON, and Excel files                          |
+| `Helper`         | `utils/helper.ts`         | Price string-to-number conversion, static test data helpers             |
+| `executeQuery`   | `utils/dbClient.ts`       | Execute MySQL queries with parameterized inputs                         |
+| `CustomReporter` | `utils/CustomReporter.ts` | Custom Playwright reporter generating a rich HTML dashboard             |
+
+---
+
+## 📋 Coding Guidelines
+
+- Follow the **Page Object Model** pattern for all UI interactions
+- Use **tags** (`@tag`) to categorize every test
+- Write **descriptive test names** and use `test.step()` for multi-step scenarios
+- Keep **locators in page objects** — never in test files
+- Use **fixtures** for dependency injection — never instantiate page objects manually
+- Add **JSDoc comments** to all public methods
+- Run `npx playwright test` locally before submitting
 
 
 
-Note: Accessibility validation test cases and Git + Jenkins CI/CD integration will be implemented in the next phase.
+---
